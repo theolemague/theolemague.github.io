@@ -1,10 +1,7 @@
 {
   "gate": {
     "serious": "Serious version",
-    "fun": "Not serious version",
-    "serious-hint": "The background, the projects, the contact details. Read it in two minutes.",
-    "fun-hint": "The same background, flown through. Take the ship and go and find it.",
-    "enter": "Enter"
+    "fun": "Not serious version"
   },
   "nav": {
     "intro": "Intro",

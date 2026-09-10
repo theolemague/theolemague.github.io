@@ -1,10 +1,7 @@
 {
   "gate": {
     "serious": "Version sérieuse",
-    "fun": "Version pas sérieuse",
-    "serious-hint": "Le parcours, les projets, le contact. Ça se lit en deux minutes.",
-    "fun-hint": "Le même parcours, mais en vol. Prenez le vaisseau et allez le chercher.",
-    "enter": "Entrer"
+    "fun": "Version pas sérieuse"
   },
   "nav": {
     "intro": "Présentation",

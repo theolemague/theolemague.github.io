@@ -57,6 +57,7 @@
       "contact": "Contact"
     },
     "shoot-me": "Shoot me",
-    "space": "Espace"
+    "space": "Espace",
+    "hint-touch": "Gardez le doigt sur l'écran pour aller vers lui · Tir pour tirer · visez une planète pour la lire"
   }
 }

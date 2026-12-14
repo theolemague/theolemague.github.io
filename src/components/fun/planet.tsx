@@ -50,7 +50,7 @@ const Planet = ({ body, aimed }: PlanetProps) => {
   // above the body and clear of the reticle ring around it, so the sight stays visible
   const tooltip = aimed && (
     <Html position={[0, body.radius + 2.6, 0]} zIndexRange={[40, 30]} pointerEvents="none">
-      <div className="w-72 -translate-x-1/2 -translate-y-full border-l border-primary bg-canvas/92 p-4 backdrop-blur-sm">
+      <div className="w-72 max-w-[78vw] -translate-x-1/2 -translate-y-full border-l border-primary bg-canvas/92 p-4 backdrop-blur-sm">
         {body.eyebrow && <p className="label text-faint">{body.eyebrow}</p>}
         <p className="mt-1 text-[0.9375rem] text-ink" style={{ fontStretch: '105%', letterSpacing: '-0.012em' }}>
           {body.label}

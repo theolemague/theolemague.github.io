@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { RefObject, useEffect, useRef } from 'react';
-import { Group, MathUtils, Mesh, MeshBasicMaterial, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three';
+import { Group, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three';
 
 import { Body, COLORS, FLIGHT_BOUNDS, Galaxy, Telemetry } from '../../utils/world-system';
 
@@ -20,6 +20,11 @@ const PROJECTILE_POOL = 12;
 // as far as a shot travels, so whatever the sight says it is on, a shot can reach
 const AIM_RANGE = PROJECTILE_SPEED * PROJECTILE_LIFE;
 const RETICLE_REST = 30;
+// the vertical field of view on a landscape screen. A phone held upright would see a
+// sliver of space at the same angle, so there the view widens to keep roughly this
+// much across, up to a limit past which the edges start to stretch
+const FIELD_OF_VIEW = 62;
+const MAX_FIELD_OF_VIEW = 88;
 
 const LEFT_KEYS = ['a', 'q', 'arrowleft'];
 const RIGHT_KEYS = ['d', 'arrowright'];
@@ -52,7 +57,7 @@ interface ShipProps {
 }
 
 const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstFlight }: ShipProps) => {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
 
   const shipRef = useRef<Group>(null);
   const rollRef = useRef<Group>(null);
@@ -65,7 +70,8 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
 
   const flight = useRef(createFlight());
   const keys = useRef(new Set<string>());
-  const pointerActive = useRef(false);
+  // the one finger that steers: a second one on the fire button must not move the ship
+  const steeringPointer = useRef<number | null>(null);
   const pointerNdc = useRef(new Vector2());
 
   const raycaster = useRef(new Raycaster());
@@ -84,6 +90,14 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
     const { position, heading } = flight.current;
     camera.position.set(position.x - Math.sin(heading) * CAMERA_BACK, CAMERA_HEIGHT, position.z - Math.cos(heading) * CAMERA_BACK);
   }, [camera]);
+
+  useEffect(() => {
+    const perspective = camera as PerspectiveCamera;
+    const aspect = size.width / size.height;
+    const halfHeight = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * Math.max(1, 1.4 / aspect);
+    perspective.fov = aspect >= 1 ? FIELD_OF_VIEW : Math.min(MathUtils.radToDeg(Math.atan(halfHeight)) * 2, MAX_FIELD_OF_VIEW);
+    perspective.updateProjectionMatrix();
+  }, [camera, size]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -113,16 +127,18 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
       pointerNdc.current.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
     };
     const handleDown = (event: PointerEvent) => {
-      pointerActive.current = true;
+      if (steeringPointer.current !== null) return;
+      steeringPointer.current = event.pointerId;
       readPointer(event);
       canvas.setPointerCapture(event.pointerId);
     };
     const handleMove = (event: PointerEvent) => {
-      if (!pointerActive.current) return;
+      if (event.pointerId !== steeringPointer.current) return;
       readPointer(event);
     };
-    const handleUp = () => {
-      pointerActive.current = false;
+    const handleUp = (event: PointerEvent) => {
+      if (event.pointerId !== steeringPointer.current) return;
+      steeringPointer.current = null;
     };
 
     canvas.addEventListener('pointerdown', handleDown);
@@ -153,7 +169,7 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
 
     // holding the pointer steers toward wherever it lands on the flight plane,
     // which is the same gesture on a mouse and under a thumb
-    if (pointerActive.current) {
+    if (steeringPointer.current !== null) {
       raycaster.current.setFromCamera(pointerNdc.current, camera);
       if (raycaster.current.ray.intersectPlane(flightPlane.current, steerTarget.current)) {
         const desired = Math.atan2(steerTarget.current.x - ship.position.x, steerTarget.current.z - ship.position.z);

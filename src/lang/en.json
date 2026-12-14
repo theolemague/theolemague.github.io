@@ -57,6 +57,7 @@
       "contact": "Contact"
     },
     "shoot-me": "Shoot me",
-    "space": "Space"
+    "space": "Space",
+    "hint-touch": "Keep a finger on the screen to fly toward it · Fire to shoot · aim at a planet to read it"
   }
 }

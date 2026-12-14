@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Body, Galaxy, Telemetry } from '../../utils/world-system';
 
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;
+
 interface ReadoutsProps {
   telemetry: RefObject<Telemetry>;
   galaxies: Galaxy[];
@@ -91,7 +93,7 @@ const Hud = ({ telemetry, galaxies, fireRequest, openedLink, hasFlown }: HudProp
         <footer className="flex items-end justify-between gap-6">
           <Readouts telemetry={telemetry} galaxies={galaxies} />
           <AnimatePresence>
-            {!hasFlown && (
+            {!hasFlown && !IS_TOUCH && (
               <motion.p exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="label hidden max-w-[18rem] text-right text-muted md:block">
                 {t('fun.hint')}
               </motion.p>
@@ -109,11 +111,20 @@ const Hud = ({ telemetry, galaxies, fireRequest, openedLink, hasFlown }: HudProp
             onPointerLeave={() => {
               fireRequest.current = false;
             }}
-            className="label pointer-events-auto hidden size-16 shrink-0 items-center justify-center rounded-[2px] border border-primary text-primary select-none pointer-coarse:flex">
+            className="label pointer-events-auto hidden size-16 shrink-0 items-center justify-center rounded-[2px] border border-primary text-primary select-none touch-none active:bg-primary/20 pointer-coarse:flex">
             {t('fun.fire')}
           </button>
         </footer>
       </div>
+
+      {/* under a thumb the footer has no room, so the touch hint sits at the top */}
+      <AnimatePresence>
+        {!hasFlown && IS_TOUCH && (
+          <motion.p exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="label pointer-events-none fixed inset-x-0 top-8 z-30 px-6 text-center text-muted">
+            {t('fun.hint-touch')}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {openedLink && (

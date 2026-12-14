@@ -78,6 +78,8 @@ volunteering mission in one place.
 
 [trouvetamission.gouv.fr](https://trouvetamission.gouv.fr)
 
+[api-engagement.beta.gouv.fr](https://api-engagement.beta.gouv.fr)
+
 ### Option Zéro
 
 _Selego × CaPASSCité_
@@ -87,6 +89,8 @@ handling cravings. Backed by the CaPASSCité association, with support from the
 Île-de-France health agency and the French Ministry of Health.
 
 `React Native` `Expo` `Node.js` `PostgreSQL`
+
+[option-zero.fr](https://option-zero.fr)
 
 [App Store](https://apps.apple.com/fr/app/option-z%C3%A9ro/id6742791977)
 
@@ -103,7 +107,7 @@ _Side project_
 Follow your French football clubs: fixtures, results, standings, and a notification
 for every match.
 
-`React Native` `Expo`
+`React Native` `Expo` `Express` `PostgreSQL`
 
 [App Store](https://apps.apple.com/fr/app/score-club/id6449845632)
 
@@ -134,6 +138,8 @@ Five minutes to learn something on a coffee break: vocabulary, capitals, flags. 
 streaks to keep, no pressure.
 
 `React Native` `Expo`
+
+[five-minutes.expo.app](https://five-minutes.expo.app/)
 
 [App Store](https://apps.apple.com/fr/app/five-minutes-quiz-play-learn/id6782407311)
 

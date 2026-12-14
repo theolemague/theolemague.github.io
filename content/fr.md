@@ -79,6 +79,8 @@ la vitrine grand public : toutes les missions d'engagement réunies au même end
 
 [trouvetamission.gouv.fr](https://trouvetamission.gouv.fr)
 
+[api-engagement.beta.gouv.fr](https://api-engagement.beta.gouv.fr)
+
 ### Option Zéro
 
 _Selego × CaPASSCité_
@@ -88,6 +90,8 @@ quotidien, objectifs de réduction, gestion des envies. Portée par l'associatio
 avec le soutien de l'ARS Île-de-France et du Ministère de la Santé.
 
 `React Native` `Expo` `Node.js` `PostgreSQL`
+
+[option-zero.fr](https://option-zero.fr)
 
 [App Store](https://apps.apple.com/fr/app/option-z%C3%A9ro/id6742791977)
 
@@ -104,7 +108,7 @@ _Projet perso_
 Suivre ses clubs de foot français : calendrier, résultats, classements, et une
 notification à chaque match.
 
-`React Native` `Expo`
+`React Native` `Expo` `Express` `PostgreSQL`
 
 [App Store](https://apps.apple.com/fr/app/score-club/id6449845632)
 
@@ -135,6 +139,8 @@ Cinq minutes pour apprendre quelque chose sur une pause café : vocabulaire, cap
 drapeaux. Pas de séries à tenir, pas de pression.
 
 `React Native` `Expo`
+
+[five-minutes.expo.app](https://five-minutes.expo.app/)
 
 [App Store](https://apps.apple.com/fr/app/five-minutes-quiz-play-learn/id6782407311)
 

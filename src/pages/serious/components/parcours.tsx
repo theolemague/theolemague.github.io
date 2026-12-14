@@ -20,7 +20,7 @@ const Parcours = ({ entries, journey, lang }: ParcoursProps) => {
     <motion.section {...inView} id="parcours" className="py-24">
       <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <motion.span variants={rise} className="label text-primary">
-          01
+          02
         </motion.span>
         <motion.h2 variants={rise} className="display text-3xl sm:text-4xl">
           {t('sections.parcours')}
@@ -51,7 +51,7 @@ const Parcours = ({ entries, journey, lang }: ParcoursProps) => {
           </motion.div>
         ) : (
           entries.map(item => (
-            <motion.article key={`${item.type}-${item.start}-${item.title}`} variants={rise} className="grid gap-3 border-t border-rule py-8 md:grid-cols-[140px_1fr] md:gap-8">
+            <motion.article key={`${item.type}-${item.start}`} variants={rise} className="grid gap-3 border-t border-rule py-8 md:grid-cols-[140px_1fr] md:gap-8">
               <div className="flex flex-col gap-1">
                 <span className="label text-faint">{item.period}</span>
                 <span className="label text-primary-dim">{t(`parcours.${item.type}`)}</span>

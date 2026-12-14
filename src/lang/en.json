@@ -5,13 +5,13 @@
   },
   "nav": {
     "intro": "Intro",
-    "parcours": "Background",
     "projects": "Projects",
+    "parcours": "Background",
     "contact": "Contact"
   },
   "hero": {
     "greeting": "Hello world!",
-    "cta": "See my background"
+    "cta": "See my projects"
   },
   "sections": {
     "parcours": "Background",
@@ -28,11 +28,11 @@
     "close": "Close"
   },
   "projects": {
-    "selected": "Selected",
-    "github": "On GitHub",
-    "github-hint": "Public repositories, most recently updated.",
-    "loading": "Loading repositories…",
-    "error": "Could not load the repositories right now."
+    "selected": "Right now",
+    "personal": "Side projects",
+    "idea": "An idea?",
+    "idea-text": "An app you wish existed, or a project to build together? I'm always up for talking it through.",
+    "idea-cta": "Let's talk"
   },
   "ui": {
     "present": "present",

@@ -32,8 +32,8 @@ const Serious = () => {
       <main className="mx-auto w-full min-h-0 max-w-7xl flex-1 scroll-smooth overflow-y-auto">
         <div className="md:mx-20">
           <Hero content={content} />
+          <Projects entries={content.sections.projects.entries} sideEntries={content.sections['side-projects'].entries} />
           <Parcours entries={parcours} journey={journey} lang={lang} />
-          <Projects entries={content.sections.projects.entries} />
           <Contact section={content.sections.contact} />
 
           <footer className="label border-t border-rule py-8 text-faint">© {new Date().getFullYear()} Théo Le Magueresse</footer>

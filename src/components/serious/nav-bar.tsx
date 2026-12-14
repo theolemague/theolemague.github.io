@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const SECTIONS = ['intro', 'parcours', 'projects', 'contact'];
+const SECTIONS = ['intro', 'projects', 'parcours', 'contact'];
 
 const NavBar = () => {
   const { t } = useTranslation();

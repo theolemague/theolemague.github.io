@@ -6,6 +6,7 @@
   ##   une section, mot-clé anglais   _italique sous un titre_  qui · quand · où
   -    une puce de détail             - **Libellé** [texte](url)  un lien libellé
   `x`  des tags                       | tableau |  les lieux, avec leurs coordonnées
+  ![nom](/icons/x.jpg)  l'icône d'un projet, servie depuis public/
 
   Dans la ligne en italique l'ordre n'a pas d'importance : ce qui contient une
   flèche donne les dates, ce qui correspond à une ville de Places est un lieu, le
@@ -16,7 +17,7 @@
 
 _Software Engineer_
 
-J'ai commencé par découvrir l'ingénieurie avec l'électronique et l'informatique embarqué. Ayant une préference pour l'informatique j'ai rapidement basculer vers le web et le mobile durant mes années d'études et mes premières expèriences en freelance. Aujourd'hui je suis Full Stack développeur, j'accompagne des startups à la création d'un produit en partant de zéro jusqu'a son potentiel maximum.
+Je construis des applications web et mobile, de la première idée jusqu'à la prod.
 
 ## Experience
 
@@ -66,30 +67,78 @@ _IUT d'Angers, Génie Électrique et Informatique Industrielle · 2017-09 → 20
 
 ## Projects
 
-### API Engagement
+### API Engagement & TrouveTaMission.gouv.fr
 
 _Selego × beta.gouv.fr_
 
-Lead développeur de l'API Engagement, une application construite avec beta.gouv.fr.
+L'API Engagement diffuse les missions de bénévolat et de volontariat des associations
+et des services publics sur les sites de ses partenaires. TrouveTaMission.gouv.fr en est
+la vitrine grand public : toutes les missions d'engagement réunies au même endroit.
 
-### DIVIMAP & DIVIDOC
+`TypeScript` `Node.js` `React` `Next.js` `PostgreSQL`
 
-_INSA de Lyon × CICR_
+[trouvetamission.gouv.fr](https://trouvetamission.gouv.fr)
 
-Deux applications Java Android construites pour le CICR, pour aider à la gestion
-des dépouilles mortelles pendant la crise sanitaire du COVID-19.
+### Option Zéro
 
-`Java` `Android`
+_Selego × CaPASSCité_
 
-### theolemague.github.io
+Une application mobile pour reprendre la main sur sa consommation d'alcool : suivi au
+quotidien, objectifs de réduction, gestion des envies. Portée par l'association CaPASSCité,
+avec le soutien de l'ARS Île-de-France et du Ministère de la Santé.
 
-_Projet personnel_
+`React Native` `Expo` `Node.js` `PostgreSQL`
 
-Ce site. Deux versions du même parcours : une sérieuse, une pas sérieuse en 3D.
+[App Store](https://apps.apple.com/fr/app/option-z%C3%A9ro/id6742791977)
 
-`React` `TypeScript` `Tailwind CSS` `three.js`
+[Google Play](https://play.google.com/store/apps/details?id=com.capasscite.optionzero)
 
-[Voir](https://github.com/theolemague/theolemague.github.io)
+## Side Projects
+
+### Score Club
+
+![Score Club](/icons/score-club.jpg)
+
+_Projet perso_
+
+Suivre ses clubs de foot français : calendrier, résultats, classements, et une
+notification à chaque match.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/score-club/id6449845632)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.mihiclava)
+
+### Score Game
+
+![Score Game](/icons/score-game.jpg)
+
+_Projet perso_
+
+Une seule app pour compter les points de tous les jeux : belote, tarot, fléchettes,
+Ligretto… et tous ceux qui restent à ajouter.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/score-game/id6503019256)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.scoregame)
+
+### Five Minutes
+
+![Five Minutes](/icons/five-minutes.jpg)
+
+_Projet perso_
+
+Cinq minutes pour apprendre quelque chose sur une pause café : vocabulaire, capitales,
+drapeaux. Pas de séries à tenir, pas de pression.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/five-minutes-quiz-play-learn/id6782407311)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.theolemague.fiveminutes)
 
 ## Skills
 
@@ -132,7 +181,7 @@ Ce site. Deux versions du même parcours : une sérieuse, une pas sérieuse en 3
 
 Une idée de projet, une question, ou juste envie d'échanger ? Écrivez-moi.
 
-- **Email** [theo.lm@hotmail.fr](mailto:theo.lm@hotmail.fr)
+- **Email** [theolemague@runbox.com](mailto:theolemague@runbox.com)
 - **GitHub** [theolemague](https://github.com/theolemague)
 
 ## Places

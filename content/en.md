@@ -6,6 +6,7 @@
   ##   a section, English keyword   _italic under a title_  who · when · where
   -    a detail bullet              - **Label** [text](url)  a labelled link
   `x`  tags                         | table |  the places, with their coordinates
+  ![name](/icons/x.jpg)  a project's icon, served from public/
 
   In the italic line the order does not matter: anything with an arrow is the
   dates, anything matching a city in Places is a place, the rest is the subtitle.
@@ -13,12 +14,9 @@
 
 # Théo Le Magueresse
 
-_Tech Lead & CTO as a Service_
+_Software Engineer_
 
-Telecommunications engineer from INSA Lyon, with a year at Stockholm University.
-I started in electronics and embedded systems before moving to web and mobile.
-Today at Selego, between Amsterdam and Paris, I take startups from MVP all the
-way to scale: I build, I recruit and I train the teams.
+I build web and mobile apps, from the first idea all the way to production.
 
 ## Experience
 
@@ -68,30 +66,78 @@ _IUT d'Angers, Electrical and Computer Engineering · 2017-09 → 2019-06 · Ang
 
 ## Projects
 
-### API Engagement
+### API Engagement & TrouveTaMission.gouv.fr
 
 _Selego × beta.gouv.fr_
 
-Lead developer of the API Engagement, an application built with beta.gouv.fr.
+The API Engagement spreads volunteering missions from charities and public services
+across its partners' websites. TrouveTaMission.gouv.fr is its public front door: every
+volunteering mission in one place.
 
-### DIVIMAP & DIVIDOC
+`TypeScript` `Node.js` `React` `Next.js` `PostgreSQL`
 
-_INSA Lyon × ICRC_
+[trouvetamission.gouv.fr](https://trouvetamission.gouv.fr)
 
-Two Java Android applications built for the ICRC, to support the management of
-human remains during the COVID-19 crisis.
+### Option Zéro
 
-`Java` `Android`
+_Selego × CaPASSCité_
 
-### theolemague.github.io
+A mobile app to take back control of your drinking: daily tracking, reduction goals,
+handling cravings. Backed by the CaPASSCité association, with support from the
+Île-de-France health agency and the French Ministry of Health.
 
-_Personal project_
+`React Native` `Expo` `Node.js` `PostgreSQL`
 
-This site. Two versions of the same background: one serious, one not serious, in 3D.
+[App Store](https://apps.apple.com/fr/app/option-z%C3%A9ro/id6742791977)
 
-`React` `TypeScript` `Tailwind CSS` `three.js`
+[Google Play](https://play.google.com/store/apps/details?id=com.capasscite.optionzero)
 
-[View](https://github.com/theolemague/theolemague.github.io)
+## Side Projects
+
+### Score Club
+
+![Score Club](/icons/score-club.jpg)
+
+_Side project_
+
+Follow your French football clubs: fixtures, results, standings, and a notification
+for every match.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/score-club/id6449845632)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.mihiclava)
+
+### Score Game
+
+![Score Game](/icons/score-game.jpg)
+
+_Side project_
+
+One app to keep score in every game: belote, tarot, darts, Ligretto… and all the ones
+still to come.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/score-game/id6503019256)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.scoregame)
+
+### Five Minutes
+
+![Five Minutes](/icons/five-minutes.jpg)
+
+_Side project_
+
+Five minutes to learn something on a coffee break: vocabulary, capitals, flags. No
+streaks to keep, no pressure.
+
+`React Native` `Expo`
+
+[App Store](https://apps.apple.com/fr/app/five-minutes-quiz-play-learn/id6782407311)
+
+[Google Play](https://play.google.com/store/apps/details?id=com.theolemague.fiveminutes)
 
 ## Skills
 
@@ -134,7 +180,7 @@ This site. Two versions of the same background: one serious, one not serious, in
 
 Got a project in mind, a question, or just want to talk? Drop me a line.
 
-- **Email** [theo.lm@hotmail.fr](mailto:theo.lm@hotmail.fr)
+- **Email** [theolemague@runbox.com](mailto:theolemague@runbox.com)
 - **GitHub** [theolemague](https://github.com/theolemague)
 
 ## Places

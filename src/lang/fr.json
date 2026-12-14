@@ -5,13 +5,13 @@
   },
   "nav": {
     "intro": "Présentation",
-    "parcours": "Parcours",
     "projects": "Projets",
+    "parcours": "Parcours",
     "contact": "Contact"
   },
   "hero": {
     "greeting": "Hello world !",
-    "cta": "Voir mon parcours"
+    "cta": "Voir mes projets"
   },
   "sections": {
     "parcours": "Parcours",
@@ -28,11 +28,11 @@
     "close": "Fermer"
   },
   "projects": {
-    "selected": "Sélection",
-    "github": "Sur GitHub",
-    "github-hint": "Dépôts publics, les plus récemment mis à jour.",
-    "loading": "Chargement des dépôts…",
-    "error": "Impossible de charger les dépôts pour le moment."
+    "selected": "En ce moment",
+    "personal": "Projets perso",
+    "idea": "Une idée ?",
+    "idea-text": "Une app que vous aimeriez voir exister, ou un projet à construire ensemble ? Je suis toujours partant pour en discuter.",
+    "idea-cta": "Parlons-en"
   },
   "ui": {
     "present": "aujourd'hui",

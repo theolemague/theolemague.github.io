@@ -22,6 +22,7 @@ export interface Entry {
   end: string;
   places: string[];
   description: string;
+  icon: string;
   details: string[];
   tags: string[];
   links: Link[];
@@ -42,6 +43,7 @@ export interface Content {
 }
 
 const LINK = /^(?:\*\*(.+?)\*\*\s*)?\[(.+?)\]\((.+?)\)$/;
+const IMAGE = /^!\[.*?\]\((.+?)\)$/;
 
 const slugify = (value: string) =>
   value
@@ -104,7 +106,7 @@ export const parseContent = (markdown: string): Content => {
     if (!line || line.startsWith('|')) continue;
 
     if (line.startsWith('### ')) {
-      entry = { title: line.slice(4).trim(), subtitle: '', start: '', end: '', places: [], description: '', details: [], tags: [], links: [] };
+      entry = { title: line.slice(4).trim(), subtitle: '', start: '', end: '', places: [], description: '', icon: '', details: [], tags: [], links: [] };
       if (section) section.entries.push(entry);
       continue;
     }
@@ -139,6 +141,12 @@ export const parseContent = (markdown: string): Content => {
 
     if (entry && line.startsWith('`') && line.endsWith('`')) {
       entry.tags = [...line.matchAll(/`([^`]+)`/g)].map(match => match[1]);
+      continue;
+    }
+
+    const image = line.match(IMAGE);
+    if (image && entry) {
+      entry.icon = image[1];
       continue;
     }
 

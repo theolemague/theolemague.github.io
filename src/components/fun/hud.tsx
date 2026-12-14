@@ -126,7 +126,7 @@ const Dossier = ({ docked, parcours, lang }: DossierProps) => {
 
       {docked.kind === 'projects' && (
         <div className="mt-5 flex flex-col gap-5">
-          {content.sections.projects.entries.map(project => (
+          {[...content.sections.projects.entries, ...content.sections['side-projects'].entries].map(project => (
             <div key={project.title}>
               <p className="label text-faint">{project.subtitle}</p>
               <p className="mt-1 text-[0.9375rem] text-ink">{project.title}</p>

@@ -27,7 +27,7 @@ const Hero = ({ content }: HeroProps) => {
         {content.intro}
       </motion.p>
       <motion.div variants={rise} className="mt-12">
-        <a href="#parcours" className="label link group inline-flex items-center gap-3 text-ink [@media(hover:hover)]:hover:text-primary">
+        <a href="#projects" className="label link group inline-flex items-center gap-3 text-ink [@media(hover:hover)]:hover:text-primary">
           {t('hero.cta')}
           <span aria-hidden="true" className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:translate-y-1">
             ↓

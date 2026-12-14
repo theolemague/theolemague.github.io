@@ -41,11 +41,21 @@
     "light": "Clair"
   },
   "fun": {
-    "hint": "Maintenez le clic ou glissez pour piloter · ZQSD ou flèches · les mondes s'ouvrent dans l'ordre, suivez la cible",
+    "hint": "ZQSD ou flèches pour piloter, ou maintenez le clic · visez une planète pour la lire · Espace pour tirer, un tir sur un lien ↗ l'ouvre",
     "speed": "Vitesse",
-    "target": "Cible",
+    "zone": "Zone",
+    "target": "Cap",
     "out-of-range": "Hors zone — retour automatique",
-    "undock": "Éloignez-vous pour repartir",
-    "unlocked": "Nouveau monde"
+    "fire": "Tir",
+    "shoot-to-open": "Tirez dessus pour l'ouvrir ↗",
+    "opening": "Ouverture",
+    "blocked": "Le navigateur a bloqué l'ouverture —",
+    "galaxies": {
+      "pro": "Projets pro",
+      "perso": "Projets perso",
+      "parcours": "Parcours",
+      "contact": "Contact"
+    },
+    "galaxy": "Galaxie"
   }
 }

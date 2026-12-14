@@ -32,17 +32,3 @@ export const buildParcours = (lang: 'fr' | 'en', presentLabel: string): Parcours
 
   return [...fromSection('education', 'education'), ...fromSection('experience', 'experience')].sort((a, b) => b.start.localeCompare(a.start));
 };
-
-// place ids ordered by the date each was first reached — the map and the flight
-// both number the journey from this, so the two versions can never disagree
-export const buildJourney = (parcours: ParcoursEntry[]): string[] => {
-  const journey: string[] = [];
-
-  for (const entry of [...parcours].reverse()) {
-    for (const place of entry.places) {
-      if (!journey.includes(place)) journey.push(place);
-    }
-  }
-
-  return journey;
-};

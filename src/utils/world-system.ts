@@ -1,14 +1,35 @@
 import CONTENT from '@/data/content';
 import { ParcoursEntry } from '@/data/parcours';
+import { Link } from '@/data/parse-content';
 
-export interface Waypoint {
+export interface Galaxy {
   id: string;
-  kind: 'intro' | 'place' | 'projects' | 'contact';
   label: string;
-  order: number;
   position: [number, number, number];
   radius: number;
-  dockRadius: number;
+}
+
+// everything the ship can aim at: a star names its galaxy, a planet holds one
+// element of the content, a link is a body you can shoot to open its url
+export interface Body {
+  id: string;
+  kind: 'star' | 'planet' | 'link';
+  eyebrow: string;
+  label: string;
+  description: string;
+  details: string[];
+  url: string;
+  position: [number, number, number];
+  radius: number;
+}
+
+interface Element {
+  eyebrow: string;
+  label: string;
+  description: string;
+  details: string[];
+  url: string;
+  links: Link[];
 }
 
 // three cannot parse oklch, so each token is read off a hidden probe and handed to
@@ -40,61 +61,109 @@ export const COLORS = {
 
 PROBE.remove();
 
-// nothing marks the route any more, so the worlds are scattered rather than
-// arranged: you find them by flying and by watching the needle, not by reading a
-// line off the screen.
-const SPREAD = 42;
-const JITTER = 24;
+const GALAXY_DISTANCE = 85;
+const PLANET_RADIUS = 2.4;
+const LINK_RADIUS = 1.1;
+const LINK_DISTANCE = 5.5;
 
-// deterministic on purpose. buildSystem runs on every render, so a Math.random()
-// here would teleport the planets each time the dossier opened.
-const noise = (index: number, salt: number) => {
-  const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
-  return value - Math.floor(value);
-};
+export const FLIGHT_BOUNDS = 150;
 
-// the golden angle throws each world in a different direction instead of along a
-// path, and the jitter keeps the spiral underneath from ever becoming readable
-const positionAt = (index: number): [number, number, number] => {
-  const angle = index * 2.39996 + noise(index, 1) * 1.4;
-  const distance = SPREAD * Math.sqrt(index) + noise(index, 2) * JITTER;
-  return [Math.cos(angle) * distance, 0, Math.sin(angle) * distance];
-};
+// the presentation sits alone at the centre, and the four galaxies sit on the
+// diagonals around it, each one a ring of planets with its links orbiting outside
+export const buildSystem = (lang: 'fr' | 'en', parcours: ParcoursEntry[], labels: Record<string, string>) => {
+  const { name, role, intro, sections } = CONTENT[lang];
 
-export const FLIGHT_BOUNDS = 190;
+  const groups: { id: string; label: string; elements: Element[] }[] = [
+    {
+      id: 'pro',
+      label: labels.pro,
+      elements: sections.projects.entries.map(entry => ({ eyebrow: entry.subtitle, label: entry.title, description: entry.description, details: [], url: '', links: entry.links })),
+    },
+    {
+      id: 'perso',
+      label: labels.perso,
+      elements: sections['side-projects'].entries.map(entry => ({
+        eyebrow: entry.subtitle,
+        label: entry.title,
+        description: entry.description,
+        details: [],
+        url: '',
+        links: entry.links,
+      })),
+    },
+    {
+      id: 'parcours',
+      label: labels.parcours,
+      elements: parcours.map(entry => ({
+        eyebrow: `${entry.period} · ${entry.city}`,
+        label: entry.title,
+        description: entry.subtitle,
+        details: entry.details,
+        url: '',
+        links: [],
+      })),
+    },
+    {
+      id: 'contact',
+      label: labels.contact,
+      elements: sections.contact.links.map(link => ({ eyebrow: link.label, label: link.text, description: '', details: [], url: link.url, links: [] })),
+    },
+  ];
 
-export const buildSystem = (parcours: ParcoursEntry[], journey: string[], lang: 'fr' | 'en', labels: { intro: string; projects: string; contact: string }): Waypoint[] => {
-  const places = journey.map((placeId, index) => {
-    const details = CONTENT[lang].places.find(place => place.id === placeId)!;
-    // a place you stayed twice is a bigger world than one you passed through once
-    const radius = 2.6 + parcours.filter(entry => entry.places.includes(placeId)).length * 0.6;
+  const galaxies: Galaxy[] = [];
+  const bodies: Body[] = [{ id: 'intro', kind: 'planet', eyebrow: role, label: name, description: intro, details: [], url: '', position: [0, 0, 0], radius: 4 }];
 
-    return {
-      id: placeId,
-      kind: 'place' as const,
-      label: details.name,
-      order: index + 1,
-      position: positionAt(index + 1),
-      radius,
-      dockRadius: radius + 7,
-    };
+  groups.forEach((group, groupIndex) => {
+    const angle = Math.PI / 4 + (groupIndex * Math.PI) / 2;
+    const centreX = Math.cos(angle) * GALAXY_DISTANCE;
+    const centreZ = Math.sin(angle) * GALAXY_DISTANCE;
+    const orbit = 8 + group.elements.length * 2.2;
+    galaxies.push({ id: group.id, label: group.label, position: [centreX, 0, centreZ], radius: orbit + LINK_DISTANCE + 4 });
+    bodies.push({
+      id: `${group.id}-star`,
+      kind: 'star',
+      eyebrow: labels.galaxy,
+      label: group.label,
+      description: '',
+      details: [],
+      url: '',
+      position: [centreX, 0, centreZ],
+      radius: 1.8,
+    });
+
+    group.elements.forEach((element, index) => {
+      const elementAngle = angle + (index / group.elements.length) * Math.PI * 2;
+      const x = centreX + Math.cos(elementAngle) * orbit;
+      const z = centreZ + Math.sin(elementAngle) * orbit;
+      const id = `${group.id}-${index}`;
+      const { links, ...fields } = element;
+      bodies.push({ id, kind: element.url ? 'link' : 'planet', ...fields, position: [x, 0, z], radius: element.url ? 2 : PLANET_RADIUS });
+
+      links.forEach((link, linkIndex) => {
+        const linkAngle = elementAngle + (linkIndex - (links.length - 1) / 2) * 0.6;
+        bodies.push({
+          id: `${id}-link-${linkIndex}`,
+          kind: 'link',
+          eyebrow: element.label,
+          label: link.text,
+          description: '',
+          details: [],
+          url: link.url,
+          position: [x + Math.cos(linkAngle) * LINK_DISTANCE, 0, z + Math.sin(linkAngle) * LINK_DISTANCE],
+          radius: LINK_RADIUS,
+        });
+      });
+    });
   });
 
-  // the presentation is 00 and sits at the centre of the system: the start of the
-  // search rather than a stop on it, and the point the out-of-range tow aims for. It
-  // also leaves the cities numbered exactly as the map on the serious version numbers them
-  return [
-    { id: 'intro', kind: 'intro' as const, label: labels.intro, order: 0, position: [0, 0, 0], radius: 5, dockRadius: 12 },
-    ...places,
-    { id: 'projects', kind: 'projects' as const, label: labels.projects, order: places.length + 1, position: positionAt(places.length + 1), radius: 4.4, dockRadius: 11.4 },
-    { id: 'contact', kind: 'contact' as const, label: labels.contact, order: places.length + 2, position: positionAt(places.length + 2), radius: 3.6, dockRadius: 10.6 },
-  ];
+  return { galaxies, bodies };
 };
 
 // written by the ship every frame and read by the HUD on its own animation frame —
 // piloting readouts change too fast to run through React state
 export interface Telemetry {
   speed: number;
+  zoneId: string | null;
   targetId: string | null;
   targetDistance: number;
   // clockwise-positive, measured from straight ahead: the HUD needle rotates by

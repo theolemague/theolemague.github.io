@@ -1,98 +1,104 @@
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import { Color, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { useTranslation } from 'react-i18next';
+import { Color, MathUtils, Mesh, MeshBasicMaterial } from 'three';
 
-import { COLORS, Waypoint } from '../../utils/world-system';
+import { Body, COLORS } from '../../utils/world-system';
 
 const RULE = new Color(COLORS.rule);
+const PRIMARY_DIM = new Color(COLORS.primaryDim);
 const PRIMARY = new Color(COLORS.primary);
-const DARK = new Color(COLORS.canvas);
 
 interface PlanetProps {
-  waypoint: Waypoint;
-  docked: boolean;
+  body: Body;
+  aimed: boolean;
 }
 
-const UNLOCK_SECONDS = 1.4;
+const Planet = ({ body, aimed }: PlanetProps) => {
+  const { t } = useTranslation();
 
-const Planet = ({ waypoint, docked }: PlanetProps) => {
-  const groupRef = useRef<Group>(null);
   const coreRef = useRef<Mesh>(null);
   const shellRef = useRef<Mesh>(null);
-  const ringRef = useRef<Mesh>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
   const lit = useRef(0);
-  // a locked world is not rendered at all, so mounting *is* the unlock: this runs
-  // up from zero exactly once, on the frame the planet first exists
-  const reveal = useRef(0);
 
-  useFrame((state, delta) => {
-    if (!groupRef.current || !coreRef.current || !shellRef.current || !ringRef.current) return;
+  const isLink = body.kind === 'link';
+  const isStar = body.kind === 'star';
 
-    reveal.current = Math.min(reveal.current + delta / UNLOCK_SECONDS, 1);
-    lit.current = MathUtils.damp(lit.current, docked ? 1 : 0, 5, delta);
+  useFrame((_, delta) => {
+    if (!coreRef.current || !shellRef.current) return;
 
-    // one amber pulse that rises and falls across the unlock, then hands the
-    // colour back to whatever the docked state wants
-    const arriving = Math.sin(reveal.current * Math.PI);
-    const marked = Math.max(lit.current, arriving);
+    coreRef.current.rotation.y += delta * (isLink ? 0.4 : 0.07);
+    lit.current = MathUtils.damp(lit.current, aimed ? 1 : 0, 8, delta);
 
-    // the body swells into place, easing out so it settles rather than snapping
-    groupRef.current.scale.setScalar(1 - Math.pow(1 - reveal.current, 3));
-    coreRef.current.rotation.y += delta * 0.07;
-
-    // the wireframe shell warms from hairline grey to amber as the ring locks on
+    // a link is always faintly amber, so you can tell what is worth shooting at a
+    // glance; aiming at anything warms it the rest of the way
     const shell = shellRef.current.material as MeshBasicMaterial;
-    shell.color.lerpColors(RULE, PRIMARY, marked);
-    shell.opacity = 0.55 + marked * 0.3;
-
-    // barely any: emissive is in linear space, so even a sliver of amber reads as a
-    // solid warm fill on a body this large. The ring and the shell mark the dock.
-    const core = coreRef.current.material as MeshStandardMaterial;
-    core.emissive.lerpColors(DARK, PRIMARY, marked * 0.035);
-
-    if (labelRef.current) {
-      const toCamera = Math.hypot(state.camera.position.x - waypoint.position[0], state.camera.position.y, state.camera.position.z - waypoint.position[2]);
-      labelRef.current.style.opacity = String(MathUtils.clamp(1 - (toCamera - 70) / 140, 0.38, 1) * reveal.current);
-    }
-
-    // the ring sweeps outward as the world opens, and lands on the same resting
-    // size it has always had
-    ringRef.current.scale.setScalar(0.4 + reveal.current * 0.34 + lit.current * 0.26);
-    ringRef.current.rotation.z += delta * (0.12 + marked * 0.5);
-    (ringRef.current.material as MeshBasicMaterial).opacity = Math.max(lit.current * 0.75, arriving * 0.85);
+    shell.color.lerpColors(isLink ? PRIMARY_DIM : RULE, PRIMARY, lit.current);
+    shell.opacity = isStar ? 0.18 + lit.current * 0.3 : 0.55 + lit.current * 0.35;
   });
 
+  const tooltip = aimed && (
+    <Html position={[body.radius + 1.5, 0, 0]} zIndexRange={[40, 30]} pointerEvents="none">
+      <div className="w-72 -translate-y-1/2 border-l border-primary bg-canvas/92 p-4 backdrop-blur-sm">
+        {body.eyebrow && <p className="label text-faint">{body.eyebrow}</p>}
+        <p className="mt-1 text-[0.9375rem] text-ink" style={{ fontStretch: '105%', letterSpacing: '-0.012em' }}>
+          {body.label}
+        </p>
+        {body.description && <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">{body.description}</p>}
+        {body.details.length > 0 && (
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {body.details.map(detail => (
+              <li key={detail} className="flex gap-2.5 text-[0.8125rem] text-muted">
+                <span aria-hidden="true" className="mt-[0.45rem] h-1 w-1 shrink-0 bg-primary" />
+                {detail}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isLink && <p className="label mt-3 text-primary">{t('fun.shoot-to-open')}</p>}
+      </div>
+    </Html>
+  );
+
+  // a star is light rather than rock: a bright core in a soft halo, no shell. It
+  // carries no label of its own, the galaxy name already floats above it
+  if (isStar) {
+    return (
+      <group position={body.position}>
+        <mesh ref={coreRef}>
+          <sphereGeometry args={[body.radius, 24, 24]} />
+          <meshBasicMaterial color={COLORS.ink} />
+        </mesh>
+        <mesh ref={shellRef} scale={1.9}>
+          <sphereGeometry args={[body.radius, 24, 24]} />
+          <meshBasicMaterial transparent color={COLORS.rule} opacity={0.25} depthWrite={false} />
+        </mesh>
+        {tooltip}
+      </group>
+    );
+  }
+
   return (
-    <group ref={groupRef} position={waypoint.position}>
+    <group position={body.position}>
       <mesh ref={coreRef}>
-        <icosahedronGeometry args={[waypoint.radius, 1]} />
+        <icosahedronGeometry args={[body.radius, isLink ? 0 : 1]} />
         <meshStandardMaterial color={COLORS.surface} flatShading roughness={0.85} metalness={0.05} />
       </mesh>
 
-      <mesh ref={shellRef} scale={1.06}>
-        <icosahedronGeometry args={[waypoint.radius, 1]} />
-        <meshBasicMaterial wireframe transparent color={COLORS.rule} opacity={0.55} />
+      <mesh ref={shellRef} scale={1.08}>
+        <icosahedronGeometry args={[body.radius, isLink ? 0 : 1]} />
+        <meshBasicMaterial wireframe transparent color={isLink ? COLORS.primaryDim : COLORS.rule} opacity={0.55} />
       </mesh>
 
-      {/* docking ring — flattened onto the flight plane by the parent, left open so
-          its spin actually reads, and scaled in only once the ship is inside the radius */}
-      <group rotation={[Math.PI / 2, 0, 0]}>
-        <mesh ref={ringRef}>
-          <torusGeometry args={[waypoint.dockRadius * 0.82, 0.05, 6, 72, Math.PI * 1.45]} />
-          <meshBasicMaterial color={COLORS.primary} transparent opacity={0} />
-        </mesh>
-      </group>
+      <Html center distanceFactor={26} position={[0, body.radius + 1.8, 0]} zIndexRange={[20, 0]} pointerEvents="none">
+        <span className={`label whitespace-nowrap ${isLink ? 'text-primary-dim' : 'text-faint'}`}>
+          {body.label}
+          {isLink && ' ↗'}
+        </span>
+      </Html>
 
-      {!docked && (
-        <Html ref={labelRef} center distanceFactor={26} position={[0, waypoint.radius + 2.8, 0]} zIndexRange={[20, 0]} pointerEvents="none">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="label text-primary-dim">{String(waypoint.order).padStart(2, '0')}</span>
-            <span className="label text-faint">{waypoint.label}</span>
-          </div>
-        </Html>
-      )}
+      {tooltip}
     </group>
   );
 };

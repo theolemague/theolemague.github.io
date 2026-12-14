@@ -41,11 +41,21 @@
     "light": "Light"
   },
   "fun": {
-    "hint": "Hold or drag to fly · WASD or arrows · worlds open in order, follow the target",
+    "hint": "WASD or arrows to fly, or hold the pointer · aim at a planet to read it · Space to shoot, a shot on a link ↗ opens it",
     "speed": "Speed",
-    "target": "Target",
+    "zone": "Zone",
+    "target": "Heading",
     "out-of-range": "Out of range — pulling you back",
-    "undock": "Fly away to undock",
-    "unlocked": "New world"
+    "fire": "Fire",
+    "shoot-to-open": "Shoot it to open ↗",
+    "opening": "Opening",
+    "blocked": "The browser blocked it —",
+    "galaxies": {
+      "pro": "Work projects",
+      "perso": "Side projects",
+      "parcours": "Background",
+      "contact": "Contact"
+    },
+    "galaxy": "Galaxy"
   }
 }

@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { RefObject, useEffect, useRef } from 'react';
 import { Group, MathUtils, Mesh, MeshBasicMaterial, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three';
 
-import { COLORS, FLIGHT_BOUNDS, Telemetry, Waypoint } from '../../utils/world-system';
+import { Body, COLORS, FLIGHT_BOUNDS, Galaxy, Telemetry } from '../../utils/world-system';
 
 const MAX_SPEED = 26;
 const ACCELERATION = 34;
@@ -13,21 +13,27 @@ const MAX_BANK = 0.55;
 const CAMERA_BACK = 13;
 const CAMERA_HEIGHT = 5.4;
 const CAMERA_LOOKAHEAD = 7;
-// leaving takes more room than arriving, so sitting on the edge of a radius
-// cannot flicker the dossier open and shut
-const UNDOCK_MARGIN = 1.35;
+const PROJECTILE_SPEED = 80;
+const PROJECTILE_LIFE = 1.2;
+const FIRE_COOLDOWN = 0.2;
+const PROJECTILE_POOL = 12;
+// as far as a shot travels, so whatever the sight says it is on, a shot can reach
+const AIM_RANGE = PROJECTILE_SPEED * PROJECTILE_LIFE;
+const RETICLE_REST = 30;
 
 const LEFT_KEYS = ['a', 'q', 'arrowleft'];
 const RIGHT_KEYS = ['d', 'arrowright'];
 const THRUST_KEYS = ['w', 'z', 'arrowup'];
 const BRAKE_KEYS = ['s', 'arrowdown'];
+const FIRE_KEY = ' ';
 
-// heading 0 points down +Z, and grows clockwise seen from above
-const createFlight = (start: Waypoint) => {
-  const position = new Vector3(start.position[0] - 6, 0, start.position[2] + 32);
+// heading 0 points down +Z, and grows clockwise seen from above. The flight
+// starts just off the presentation, facing it.
+const createFlight = () => {
+  const position = new Vector3(-6, 0, 32);
   return {
     position,
-    heading: Math.atan2(start.position[0] - position.x, start.position[2] - position.z),
+    heading: Math.atan2(-position.x, -position.z),
     velocity: new Vector3(),
     roll: 0,
     throttle: 0,
@@ -36,15 +42,16 @@ const createFlight = (start: Waypoint) => {
 };
 
 interface ShipProps {
-  dockable: Waypoint[];
-  objective: Waypoint | null;
+  galaxies: Galaxy[];
+  bodies: Body[];
   telemetry: RefObject<Telemetry>;
-  dockedId: string | null;
-  onDock: (id: string | null) => void;
+  fireRequest: RefObject<boolean>;
+  onAim: (id: string | null) => void;
+  onHit: (body: Body) => void;
   onFirstFlight: () => void;
 }
 
-const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight }: ShipProps) => {
+const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstFlight }: ShipProps) => {
   const { camera, gl } = useThree();
 
   const shipRef = useRef<Group>(null);
@@ -53,7 +60,10 @@ const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight 
   const plumeRef = useRef<Mesh>(null);
   const engineLightRef = useRef<PointLight>(null);
 
-  const flight = useRef(createFlight(dockable[0]));
+  const projectileRefs = useRef<(Mesh | null)[]>([]);
+  const reticleRef = useRef<Mesh>(null);
+
+  const flight = useRef(createFlight());
   const keys = useRef(new Set<string>());
   const pointerActive = useRef(false);
   const pointerNdc = useRef(new Vector2());
@@ -65,6 +75,10 @@ const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight 
   const cameraGoal = useRef(new Vector3());
   const lookGoal = useRef(new Vector3());
   const homeward = useRef(new Vector3());
+  const projectiles = useRef(Array.from({ length: PROJECTILE_POOL }, () => ({ active: false, position: new Vector3(), velocity: new Vector3(), life: 0 })));
+  const cooldown = useRef(0);
+  const aimedId = useRef<string | null>(null);
+  const reticleGoal = useRef(new Vector3());
 
   useEffect(() => {
     const { position, heading } = flight.current;
@@ -74,8 +88,8 @@ const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       keys.current.add(event.key.toLowerCase());
-      // the arrows would otherwise scroll the page under the canvas
-      if (event.key.startsWith('Arrow')) event.preventDefault();
+      // the arrows and space would otherwise scroll the page under the canvas
+      if (event.key.startsWith('Arrow') || event.key === FIRE_KEY) event.preventDefault();
     };
     const handleKeyUp = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
     // a key held while the tab loses focus never reports its release
@@ -188,30 +202,92 @@ const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight 
     lookGoal.current.copy(ship.position).addScaledVector(forward.current, CAMERA_LOOKAHEAD);
     camera.lookAt(lookGoal.current);
 
-    let nearest: Waypoint | null = null;
-    let nearestDistance = Infinity;
-    for (const waypoint of dockable) {
-      const distance = Math.hypot(ship.position.x - waypoint.position[0], ship.position.z - waypoint.position[2]);
-      if (distance >= nearestDistance) continue;
-      nearest = waypoint;
-      nearestDistance = distance;
+    // a shot leaves the nose and keeps the ship's own speed, so firing while flying
+    // fast does not leave the bolt behind
+    cooldown.current -= delta;
+    if ((pressed.has(FIRE_KEY) || fireRequest.current) && cooldown.current <= 0) {
+      const projectile = projectiles.current.find(item => !item.active);
+      if (projectile) {
+        projectile.active = true;
+        projectile.life = PROJECTILE_LIFE;
+        projectile.position.copy(ship.position).addScaledVector(forward.current, 1.6);
+        projectile.velocity.copy(forward.current).multiplyScalar(PROJECTILE_SPEED).add(ship.velocity);
+        cooldown.current = FIRE_COOLDOWN;
+      }
     }
 
-    if (nearest) {
-      if (dockedId !== nearest.id && nearestDistance < nearest.dockRadius) onDock(nearest.id);
-      else if (dockedId === nearest.id && nearestDistance > nearest.dockRadius * UNDOCK_MARGIN) onDock(null);
-      else if (dockedId && dockedId !== nearest.id) onDock(null);
+    projectiles.current.forEach((projectile, index) => {
+      const mesh = projectileRefs.current[index];
+      if (!mesh) return;
+      if (!projectile.active) {
+        mesh.visible = false;
+        return;
+      }
+
+      projectile.life -= delta;
+      projectile.position.addScaledVector(projectile.velocity, delta);
+
+      // any body stops a shot; only a link does something with it
+      const hit = bodies.find(body => Math.hypot(projectile.position.x - body.position[0], projectile.position.z - body.position[2]) < body.radius + 1);
+      if (hit || projectile.life <= 0) projectile.active = false;
+      if (hit && hit.url) onHit(hit);
+
+      mesh.visible = projectile.active;
+      mesh.position.copy(projectile.position);
+      mesh.rotation.y = Math.atan2(projectile.velocity.x, projectile.velocity.z);
+    });
+
+    // the sight follows the line of fire: the nearest body that line crosses is the
+    // one aimed at, and the reticle settles around it; with nothing on the line it
+    // rests a fixed distance ahead
+    let aimed: Body | null = null;
+    let aimedAlong = AIM_RANGE;
+    for (const body of bodies) {
+      const offsetX = body.position[0] - ship.position.x;
+      const offsetZ = body.position[2] - ship.position.z;
+      const along = offsetX * forward.current.x + offsetZ * forward.current.z;
+      const across = Math.abs(offsetX * forward.current.z - offsetZ * forward.current.x);
+      if (along <= 0 || along >= aimedAlong || across > body.radius + 1) continue;
+      aimed = body;
+      aimedAlong = along;
     }
 
-    // the needle marks the world that is open but not yet reached, so it always
-    // answers "where next" rather than "what am I parked on". Once the whole
-    // system is open there is no next, and it falls back to the nearest.
-    const target = objective ?? nearest;
+    const nextAimedId = aimed ? aimed.id : null;
+    if (aimedId.current !== nextAimedId) {
+      aimedId.current = nextAimedId;
+      onAim(nextAimedId);
+    }
+
+    if (reticleRef.current) {
+      if (aimed) reticleGoal.current.set(aimed.position[0], 0, aimed.position[2]);
+      else reticleGoal.current.copy(ship.position).addScaledVector(forward.current, RETICLE_REST);
+      reticleRef.current.position.lerp(reticleGoal.current, 1 - Math.exp(-18 * delta));
+      reticleRef.current.scale.setScalar(MathUtils.damp(reticleRef.current.scale.x, aimed ? aimed.radius + 1.4 : 1, 12, delta));
+      reticleRef.current.quaternion.copy(camera.quaternion);
+      (reticleRef.current.material as MeshBasicMaterial).opacity = aimed ? 0.95 : 0.5;
+    }
+
+    // the zone is the galaxy the ship is flying through; the needle always points at
+    // the nearest other one, so it answers "where next" rather than "where am I"
+    let zone: Galaxy | null = null;
+    let target: Galaxy | null = null;
+    let targetDistance = Infinity;
+    for (const galaxy of galaxies) {
+      const distance = Math.hypot(ship.position.x - galaxy.position[0], ship.position.z - galaxy.position[2]);
+      if (distance < galaxy.radius) {
+        zone = galaxy;
+        continue;
+      }
+      if (distance >= targetDistance) continue;
+      target = galaxy;
+      targetDistance = distance;
+    }
+
+    telemetry.current.zoneId = zone ? zone.id : null;
+    telemetry.current.targetId = target ? target.id : null;
     if (target) {
-      const distance = Math.hypot(ship.position.x - target.position[0], ship.position.z - target.position[2]);
       const bearing = Math.atan2(target.position[0] - ship.position.x, target.position[2] - ship.position.z) - ship.heading;
-      telemetry.current.targetId = target.id;
-      telemetry.current.targetDistance = distance;
+      telemetry.current.targetDistance = targetDistance;
       telemetry.current.targetBearing = -Math.atan2(Math.sin(bearing), Math.cos(bearing));
     }
 
@@ -220,41 +296,61 @@ const Ship = ({ dockable, objective, telemetry, dockedId, onDock, onFirstFlight 
   });
 
   return (
-    <group ref={shipRef}>
-      <group ref={rollRef}>
-        {/* a three-sided hull, so its own wireframe reads as the hairline edges
+    <>
+      {/* the sight: always on the line of fire, so it is where a shot will go */}
+      <mesh ref={reticleRef} renderOrder={10}>
+        <ringGeometry args={[0.85, 1, 48]} />
+        <meshBasicMaterial color={COLORS.primary} transparent opacity={0.5} depthTest={false} depthWrite={false} fog={false} />
+      </mesh>
+
+      {projectiles.current.map((_, index) => (
+        <mesh
+          key={index}
+          ref={mesh => {
+            projectileRefs.current[index] = mesh;
+          }}
+          visible={false}>
+          <boxGeometry args={[0.14, 0.14, 1.4]} />
+          <meshBasicMaterial color={COLORS.primary} />
+        </mesh>
+      ))}
+
+      <group ref={shipRef}>
+        <group ref={rollRef}>
+          {/* a three-sided hull, so its own wireframe reads as the hairline edges
             the rest of the system is drawn with */}
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <coneGeometry args={[0.62, 2.4, 3]} />
-          <meshStandardMaterial color={COLORS.surface} flatShading roughness={0.6} metalness={0.2} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} scale={1.02}>
-          <coneGeometry args={[0.62, 2.4, 3]} />
-          <meshBasicMaterial color={COLORS.primaryDim} wireframe transparent opacity={0.6} />
-        </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.62, 2.4, 3]} />
+            <meshStandardMaterial color={COLORS.surface} flatShading roughness={0.6} metalness={0.2} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]} scale={1.02}>
+            <coneGeometry args={[0.62, 2.4, 3]} />
+            <meshBasicMaterial color={COLORS.primaryDim} wireframe transparent opacity={0.6} />
+          </mesh>
 
-        <mesh position={[0, -0.14, -0.5]}>
-          <boxGeometry args={[2.5, 0.1, 0.9]} />
-          <meshStandardMaterial color={COLORS.surface} flatShading roughness={0.6} metalness={0.2} />
-        </mesh>
-        <mesh position={[0, -0.14, -0.5]} scale={1.02}>
-          <boxGeometry args={[2.5, 0.1, 0.9]} />
-          <meshBasicMaterial color={COLORS.primaryDim} wireframe transparent opacity={0.45} />
-        </mesh>
+          <mesh position={[0, -0.14, -0.5]}>
+            <boxGeometry args={[2.5, 0.1, 0.9]} />
+            <meshStandardMaterial color={COLORS.surface} flatShading roughness={0.6} metalness={0.2} />
+          </mesh>
+          <mesh position={[0, -0.14, -0.5]} scale={1.02}>
+            <boxGeometry args={[2.5, 0.1, 0.9]} />
+            <meshBasicMaterial color={COLORS.primaryDim} wireframe transparent opacity={0.45} />
+          </mesh>
 
-        <mesh ref={glowRef} position={[0, 0, -1.28]}>
-          <sphereGeometry args={[0.2, 12, 12]} />
-          <meshBasicMaterial color={COLORS.primary} transparent opacity={0.95} />
-        </mesh>
-        <mesh ref={plumeRef} position={[0, 0, -2.4]} rotation={[-Math.PI / 2, 0, 0]}>
-          <coneGeometry args={[0.26, 2.2, 8, 1, true]} />
-          <meshBasicMaterial color={COLORS.primary} transparent opacity={0} depthWrite={false} />
-        </mesh>
-        {/* short reach on purpose: this is the engine lighting its own hull, not a
+          <mesh ref={glowRef} position={[0, 0, -1.28]}>
+            <sphereGeometry args={[0.2, 12, 12]} />
+            <meshBasicMaterial color={COLORS.primary} transparent opacity={0.95} />
+          </mesh>
+          <mesh ref={plumeRef} position={[0, 0, -2.4]} rotation={[-Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.26, 2.2, 8, 1, true]} />
+            <meshBasicMaterial color={COLORS.primary} transparent opacity={0} depthWrite={false} />
+          </mesh>
+          {/* short reach on purpose: this is the engine lighting its own hull, not a
             lamp that floods whatever planet the ship is parked against */}
-        <pointLight ref={engineLightRef} position={[0, 0, -1.6]} color={COLORS.primary} distance={3.2} intensity={1.2} />
+          <pointLight ref={engineLightRef} position={[0, 0, -1.6]} color={COLORS.primary} distance={3.2} intensity={1.2} />
+        </group>
       </group>
-    </group>
+    </>
   );
 };
 

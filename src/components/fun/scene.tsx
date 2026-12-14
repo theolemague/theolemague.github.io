@@ -1,7 +1,7 @@
-import { Grid } from '@react-three/drei';
+import { Grid, Html } from '@react-three/drei';
 import { RefObject, useMemo } from 'react';
 
-import { COLORS, Telemetry, Waypoint } from '../../utils/world-system';
+import { Body, COLORS, Galaxy, Telemetry } from '../../utils/world-system';
 import Planet from './planet';
 import Ship from './ship';
 
@@ -35,15 +35,17 @@ const Starfield = () => {
 };
 
 interface SceneProps {
-  unlocked: Waypoint[];
-  objective: Waypoint | null;
+  galaxies: Galaxy[];
+  bodies: Body[];
   telemetry: RefObject<Telemetry>;
-  dockedId: string | null;
-  onDock: (id: string | null) => void;
+  fireRequest: RefObject<boolean>;
+  aimedId: string | null;
+  onAim: (id: string | null) => void;
+  onHit: (body: Body) => void;
   onFirstFlight: () => void;
 }
 
-const Scene = ({ unlocked, objective, telemetry, dockedId, onDock, onFirstFlight }: SceneProps) => (
+const Scene = ({ galaxies, bodies, telemetry, fireRequest, aimedId, onAim, onHit, onFirstFlight }: SceneProps) => (
   <>
     <color attach="background" args={[COLORS.canvas]} />
     <fog attach="fog" args={[COLORS.canvas, 80, 320]} />
@@ -68,13 +70,24 @@ const Scene = ({ unlocked, objective, telemetry, dockedId, onDock, onFirstFlight
       infiniteGrid
     />
 
-    {/* a locked world is not dimmed, it is simply not here yet — which is what
-        lets each planet play its unlock the moment it first mounts */}
-    {unlocked.map(waypoint => (
-      <Planet key={waypoint.id} waypoint={waypoint} docked={dockedId === waypoint.id} />
+    {/* each galaxy is a hairline boundary on the flight plane with its name over it */}
+    {galaxies.map(galaxy => (
+      <group key={galaxy.id} position={galaxy.position}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[galaxy.radius, 0.06, 6, 128]} />
+          <meshBasicMaterial color={COLORS.rule} />
+        </mesh>
+        <Html center distanceFactor={60} position={[0, 10, 0]} zIndexRange={[10, 0]} pointerEvents="none">
+          <span className="display whitespace-nowrap text-4xl text-ink/70">{galaxy.label}</span>
+        </Html>
+      </group>
     ))}
 
-    <Ship dockable={unlocked} objective={objective} telemetry={telemetry} dockedId={dockedId} onDock={onDock} onFirstFlight={onFirstFlight} />
+    {bodies.map(body => (
+      <Planet key={body.id} body={body} aimed={aimedId === body.id} />
+    ))}
+
+    <Ship galaxies={galaxies} bodies={bodies} telemetry={telemetry} fireRequest={fireRequest} onAim={onAim} onHit={onHit} onFirstFlight={onFirstFlight} />
   </>
 );
 

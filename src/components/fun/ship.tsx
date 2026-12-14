@@ -227,10 +227,10 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
       projectile.life -= delta;
       projectile.position.addScaledVector(projectile.velocity, delta);
 
-      // any body stops a shot; only a link does something with it
-      const hit = bodies.find(body => Math.hypot(projectile.position.x - body.position[0], projectile.position.z - body.position[2]) < body.radius + 1);
+      // any body but a star stops a shot; the page decides what a hit means
+      const hit = bodies.find(body => body.kind !== 'star' && Math.hypot(projectile.position.x - body.position[0], projectile.position.z - body.position[2]) < body.radius + 1);
       if (hit || projectile.life <= 0) projectile.active = false;
-      if (hit && hit.url) onHit(hit);
+      if (hit) onHit(hit);
 
       mesh.visible = projectile.active;
       mesh.position.copy(projectile.position);
@@ -247,7 +247,8 @@ const Ship = ({ galaxies, bodies, telemetry, fireRequest, onAim, onHit, onFirstF
       const offsetZ = body.position[2] - ship.position.z;
       const along = offsetX * forward.current.x + offsetZ * forward.current.z;
       const across = Math.abs(offsetX * forward.current.z - offsetZ * forward.current.x);
-      if (along <= 0 || along >= aimedAlong || across > body.radius + 1) continue;
+      // a star only marks the centre of its galaxy, it is not something to read
+      if (body.kind === 'star' || along <= 0 || along >= aimedAlong || across > body.radius + 1) continue;
       aimed = body;
       aimedAlong = along;
     }

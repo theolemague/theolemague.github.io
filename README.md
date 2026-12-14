@@ -4,12 +4,12 @@ My personal site, live at **https://theolemague.github.io**.
 
 It is not one portfolio, it is two. The site opens on a single question:
 
-> **Serious version** or **Not serious version** ?
+> **I have some time** or **I'm in a hurry** ?
 
 Both answers lead to the same content — the same career, the same projects, the same
 markdown files — rendered through two completely different lenses. One is a clean,
-typographic, recruiter-friendly page. The other is a 3D space scene where a ship flies
-you from one section to the next.
+typographic, recruiter-friendly page. The other is a 3D space scene where you pilot a
+ship through galaxies made of that content.
 
 The point is that a portfolio should show _how_ someone builds, not just _what_ they
 built. So it shows both hands: the disciplined one and the playful one.
@@ -20,27 +20,37 @@ built. So it shows both hands: the disciplined one and the playful one.
 
 ### The gate — `/`
 
-A full-screen entry with one binary choice. No nav, no scroll, no content. Just the
-question and two doors. The choice is remembered in `localStorage`, and either version
+A full-screen entry with one binary choice: _I have some time_ opens the flight, _I'm
+in a hurry_ the serious page. Under the two doors, the language and theme switches, so
+the version opens already set. No nav, no scroll, no content. The choice is remembered in `localStorage`, and either version
 carries a small switch so you can cross over at any time without going back.
 
 ### Serious version — `/serious`
 
 A restrained, content-first page. Sticky side navigation, generous typography, sections
-that fade in as you scroll: about, education, experience, skills, projects. Fast, quiet,
+that fade in as you scroll: intro, projects (current work, then side projects in a grid
+with their app icons), parcours, contact. Fast, quiet,
 readable on a phone in a waiting room. This is the version you send with a job
 application.
 
 ### Not serious version — `/fun`
 
-A real WebGL scene built with **React Three Fiber**. The sections are not stacked down a
-page — they are **waypoints in 3D space**. Clicking a navigation link launches a ship
-that flies along a curve from where you are to where you're going, and the camera
-follows it. The content itself is rendered as HTML anchored in the 3D world, so it stays
-readable and selectable.
+A real WebGL scene built with **React Three Fiber**. It opens on the presentation
+alone, with _Shoot me_ and the Space key over it: the first thing the flight teaches is
+that you can fire. The first hit reveals the rest. The presentation sits at the
+centre; around it, four **galaxies** — work projects, side projects, parcours, contact —
+each with a star at its centre and one planet per element. Links (App Store, Google
+Play, email…) are small bodies orbiting their planet.
+
+You fly freely: WASD/ZQSD or the arrows, or hold the pointer to steer toward it. A
+reticle sits on the line of fire; whatever it lands on shows its description above it.
+Galaxy stars only mark the centre: they are not aimed at and shots pass through. Space (or
+the Fire button on touch screens) shoots, and a shot that hits a link opens it in a new
+tab. When the browser blocks that tab, the HUD offers the link to click by hand. The HUD
+reads out speed, the galaxy you are in, and a needle to the nearest other one.
 
 It degrades honestly: no WebGL, or `prefers-reduced-motion`, and it falls back to the
-serious layout with a note explaining why.
+serious version.
 
 ---
 
@@ -83,24 +93,31 @@ src/
     fr.json                    # UI strings — French
     en.json                    # UI strings — English
 
-  components/                  # shared across both versions
-    lang-switcher.tsx
-    version-switcher.tsx
+  components/
+    ui/                        # shared: header, lang switcher, theme switcher
+    serious/
+      nav-bar.tsx              # vertical rail, scroll-spy
+    fun/
+      scene.tsx                # stars, grid, galaxies and every body
+      planet.tsx               # a star, planet or link, and its description when aimed at
+      ship.tsx                 # flight, the reticle, aiming and shooting
+      hud.tsx                  # readouts, fire button, opened-link banner
 
   pages/
     gate/
       index.tsx                # the "serious or not serious ?" entry
     serious/
-      index.tsx                # declares its own <Routes>
-      home.tsx                 # the one-pager: intro, parcours, projects, contact
-      components/
-        nav-bar.tsx            # vertical rail, scroll-spy
+      index.tsx                # the one-pager: intro, projects, parcours, contact
+      components/              # hero, projects, parcours, contact
     fun/
-      index.tsx
-      home.tsx
-      components/
-        scene.tsx              # the <Canvas> and camera rig
-        ship.tsx               # the ship + its flight path between waypoints
+      index.tsx                # the <Canvas>, aim state, opening shot links
+
+  utils/
+    world-system.ts            # content → galaxies and bodies, colours, telemetry
+    motion.ts                  # the shared framer-motion vocabulary
+
+public/
+  icons/                       # side-project app icons, from the App Store
 ```
 
 **Conventions.** Files are kebab-case, including components. Imports use the `@/` alias
@@ -126,6 +143,7 @@ The markdown carries its own structure, so nothing needs a schema:
 | `- bullet`                    | a detail line                              |
 | `- **Label** [text](url)`     | a labelled link                            |
 | `` `code` ``                  | a tag: stack, skill                        |
+| `![name](/icons/x.jpg)`       | a project's icon, served from `public/`    |
 | a table                       | the places, with their coordinates         |
 
 In the italic line, anything containing `→` is the dates, anything matching a city in
@@ -183,10 +201,11 @@ each one shippable on its own.
 - [x] **Serious version** — one page: intro, parcours, projects, contact
 - [x] **Language switcher** — rebuild `en.json` against the real schema, wire the toggle
 - [ ] **Ship it** — first deploy, live at theolemague.github.io
-- [ ] **Fun version, scene** — canvas, camera, waypoints, stars
-- [ ] **Fun version, ship** — flight path between sections, camera follow
-- [ ] **Fun version, fallback** — no-WebGL and reduced-motion paths
-- [ ] **Content pass** — LinkedIn URL, API Engagement stack, GitHub repo descriptions
+- [x] **Fun version, scene** — galaxies, stars, planets, link bodies
+- [x] **Fun version, ship** — free flight, reticle, aim to read, shoot links to open
+- [x] **Fun version, fallback** — no-WebGL and reduced-motion go to the serious version
+- [x] **Projects first** — current work and side projects lead, the parcours map is gone
+- [ ] **Content pass** — LinkedIn URL
 - [ ] Mobile polish, social preview image, skills section if wanted
 
 ### Known debt, for the record

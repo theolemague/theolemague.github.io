@@ -122,7 +122,7 @@ export const buildSystem = (lang: 'fr' | 'en', parcours: ParcoursEntry[], labels
     bodies.push({
       id: `${group.id}-star`,
       kind: 'star',
-      eyebrow: labels.galaxy,
+      eyebrow: '',
       label: group.label,
       description: '',
       details: [],

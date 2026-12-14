@@ -1,7 +1,7 @@
 {
   "gate": {
-    "serious": "Version sérieuse",
-    "fun": "Version pas sérieuse"
+    "serious": "Je suis pressé",
+    "fun": "J'ai un peu de temps"
   },
   "nav": {
     "intro": "Présentation",
@@ -56,6 +56,7 @@
       "parcours": "Parcours",
       "contact": "Contact"
     },
-    "galaxy": "Galaxie"
+    "shoot-me": "Shoot me",
+    "space": "Espace"
   }
 }

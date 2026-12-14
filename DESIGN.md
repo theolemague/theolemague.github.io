@@ -77,7 +77,9 @@ numeric column get `font-variant-numeric: tabular-nums`.
 
 **Radius scale — committed: `{0, 2px, 4px}`.** This is an instrument panel. Corners are
 sharp on purpose. Nothing in this project is a rounded card. Buttons take 2px, the rare
-raised surface takes 4px, rules and dividers take 0.
+raised surface takes 4px, rules and dividers take 0. The one exception is an app icon,
+which is clipped at 22% like on a phone: two of them ship with their own white corners,
+and a sharp crop would show them.
 
 **Section header.** Accent index (`01`, JetBrains Mono) + hairline rule + expanded Archivo
 title. The rule runs to the edge of the measure. No background, no box.
@@ -94,6 +96,20 @@ Mono and rotated to read bottom-to-top (`writing-mode: vertical-rl` plus a 180°
 the nav costs 44px of width instead of a block of horizontal text. Each item carries its
 own amber tick that scales in on `transform` alone — horizontal on mobile, vertical on the
 rail. Below `lg` the rail becomes a sticky top bar with the labels set normally.
+
+**Side projects.** A grid — three columns at `lg`, two at `md`, one below — rather than
+data rows. Each cell opens with the app icon (64px), then title, description, tags and
+store links. Cells are separated by the same top hairline as everything else.
+
+**Flight.** The galaxies are drawn the way the page is: each one is a hairline circle on
+the flight plane with its name above it in expanded Archivo, and a star at its centre —
+an ink core in a faint halo. Planets are flat-shaded bodies in a hairline wireframe
+shell. Links are smaller and their shell is already `--color-primary-dim`, so what is
+worth shooting reads at a glance. The accent marks what you are aiming at: the reticle
+(a thin ring on the line of fire, faint at rest, settling around the body it lands on),
+the warmed shell of that body, the shots and the engine. The description card is the
+page's own vocabulary — canvas at 92% with a blur, a 1px accent rule on its left edge,
+mono eyebrow, Archivo title, muted body. No cards with shadows, in space either.
 
 **Motion.** One vocabulary, in `src/utils/motion.ts`. One curve for everything:
 `cubic-bezier(0.16, 1, 0.3, 1)`, exposed as `--ease-out-expo`. Three durations — 200ms

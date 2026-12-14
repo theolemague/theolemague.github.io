@@ -28,6 +28,9 @@ const Fun = () => {
   const [flightSupported] = useState(isFlightSupported);
   const [hasFlown, setHasFlown] = useState(false);
   const [aimedId, setAimedId] = useState<string | null>(null);
+  // the galaxies only appear once the presentation has been shot: the first thing
+  // the flight teaches is that you can fire
+  const [revealed, setRevealed] = useState(false);
   const [openedLink, setOpenedLink] = useState<OpenedLink | null>(null);
   const telemetry = useRef<Telemetry>({ speed: 0, zoneId: null, targetId: null, targetDistance: 0, targetBearing: 0, outOfRange: false });
   const fireRequest = useRef(false);
@@ -53,7 +56,6 @@ const Fun = () => {
 
   const parcours = buildParcours(lang, t('ui.present'));
   const { galaxies, bodies } = buildSystem(lang, parcours, {
-    galaxy: t('fun.galaxy'),
     pro: t('fun.galaxies.pro'),
     perso: t('fun.galaxies.perso'),
     parcours: t('fun.galaxies.parcours'),
@@ -63,6 +65,9 @@ const Fun = () => {
   // runs inside the frame loop, close enough to the key press that the browser still
   // counts it as the visitor's own action — when it does not, the HUD offers the link
   const handleHit = (body: Body) => {
+    if (body.id === 'intro') setRevealed(true);
+    if (!body.url) return;
+
     const now = performance.now();
     // a burst of shots on one link opens it once
     if (lastOpened.current.url === body.url && now - lastOpened.current.time < 2000) return;
@@ -92,8 +97,9 @@ const Fun = () => {
           value DESIGN.md specifies rather than a filmic approximation of it */}
       <Canvas flat dpr={[1, window.innerWidth < 768 ? 1.25 : 2]} camera={{ fov: 62, near: 0.1, far: 700 }}>
         <Scene
-          galaxies={galaxies}
-          bodies={bodies}
+          galaxies={revealed ? galaxies : []}
+          bodies={revealed ? bodies : bodies.filter(body => body.id === 'intro')}
+          revealed={revealed}
           telemetry={telemetry}
           fireRequest={fireRequest}
           aimedId={aimedId}
@@ -102,7 +108,7 @@ const Fun = () => {
           onFirstFlight={() => setHasFlown(true)}
         />
       </Canvas>
-      <Hud telemetry={telemetry} galaxies={galaxies} fireRequest={fireRequest} openedLink={openedLink} hasFlown={hasFlown} />
+      <Hud telemetry={telemetry} galaxies={revealed ? galaxies : []} fireRequest={fireRequest} openedLink={openedLink} hasFlown={hasFlown} />
     </motion.div>
   );
 };

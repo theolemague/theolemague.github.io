@@ -20,12 +20,7 @@
   },
   "parcours": {
     "education": "Education",
-    "experience": "Experience",
-    "hint": "Numbered in order of arrival — click a point",
-    "view-map": "Map",
-    "view-list": "List",
-    "map-label": "Map of the places in my background",
-    "close": "Close"
+    "experience": "Experience"
   },
   "projects": {
     "selected": "Right now",

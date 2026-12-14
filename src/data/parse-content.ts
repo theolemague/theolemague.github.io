@@ -1,5 +1,5 @@
 // The markdown in content/*.md, turned into the shapes the two versions of the
-// site read. Kept free of imports so scripts/build-map.mjs can run it too.
+// site read.
 
 export interface Place {
   id: string;

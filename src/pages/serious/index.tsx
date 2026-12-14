@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import NavBar from '@/components/serious/nav-bar';
 import CONTENT from '@/data/content';
-import { buildJourney, buildParcours } from '@/data/parcours';
+import { buildParcours } from '@/data/parcours';
 import Contact from './components/contact';
 import Hero from './components/hero';
 import Parcours from './components/parcours';
@@ -15,7 +15,6 @@ const Serious = () => {
 
   const content = CONTENT[lang];
   const parcours = buildParcours(lang, t('ui.present'));
-  const journey = buildJourney(parcours);
 
   return (
     <motion.div
@@ -33,7 +32,7 @@ const Serious = () => {
         <div className="md:mx-20">
           <Hero content={content} />
           <Projects entries={content.sections.projects.entries} sideEntries={content.sections['side-projects'].entries} />
-          <Parcours entries={parcours} journey={journey} lang={lang} />
+          <Parcours entries={parcours} />
           <Contact section={content.sections.contact} />
 
           <footer className="label border-t border-rule py-8 text-faint">© {new Date().getFullYear()} Théo Le Magueresse</footer>

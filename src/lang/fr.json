@@ -20,12 +20,7 @@
   },
   "parcours": {
     "education": "Formation",
-    "experience": "Expérience",
-    "hint": "Numérotés par ordre d'arrivée — cliquez un point",
-    "view-map": "Carte",
-    "view-list": "Liste",
-    "map-label": "Carte des lieux du parcours",
-    "close": "Fermer"
+    "experience": "Expérience"
   },
   "projects": {
     "selected": "En ce moment",

@@ -95,28 +95,6 @@ the nav costs 44px of width instead of a block of horizontal text. Each item car
 own amber tick that scales in on `transform` alone — horizontal on mobile, vertical on the
 rail. Below `lg` the rail becomes a sticky top bar with the labels set normally.
 
-**Map.** The parcours has two views, switched by a toggle in the section header: a
-full-width map (default) and the classic chronological list. The map is a Mercator
-projection of Europe (900×860 — the proportion falls out of the frame rather than being
-chosen: Gibraltar to southern Scandinavia is close to square), generated at build time by
-`scripts/build-map.mjs` so the browser ships plain SVG paths rather than d3-geo and a
-TopoJSON file. Coastlines are hairlines in `--color-rule`; pins are amber; the dashed
-amber route is the path actually walked, ordered by arrival.
-
-A country is drawn whole or not at all: a shape the frame would slice reads as a mistake,
-so the generator drops it — which is why Finland, Ukraine and Greece are absent rather than
-half-present. The southern edge sits below Tarifa so that Iberia and Italy make it in
-whole. Two countries are drawn anyway, cut by the top edge: Sweden, which holds a pin and
-at 69°N cannot fit whole alongside France in any frame that is not portrait, and Norway,
-without which Sweden reads as an island.
-
-Pins are numbered discs ordered by arrival, so the map reads chronologically without a
-legend. Hover and focus light the pin alone — it fills amber, the number inverts to canvas,
-a ring scales out — which says _click me_ and nothing more. Clicking opens a **readout
-card** pinned to that pin, on whichever side of it has room, with a close button; Escape
-closes it too, and the other pins drop to 35% opacity. Below `md` the card stops being an
-overlay and stacks under the map, since there is no hover on touch.
-
 **Motion.** One vocabulary, in `src/utils/motion.ts`. One curve for everything:
 `cubic-bezier(0.16, 1, 0.3, 1)`, exposed as `--ease-out-expo`. Three durations — 200ms
 for a colour, 500ms for a movement, 1000–1200ms for something arriving. Sections do not
@@ -156,8 +134,6 @@ hairline, never a shadow. There are no decorative shadows anywhere in this proje
 - **Don't** use pure white or pure black. Both ends are tinted.
 - **Don't** add a second accent colour, including in the 3D version. Engine glow is amber.
 - **Don't** use cyan/violet for the space scene — it is the exact cliché this direction exists to avoid.
-- **Don't** hand-edit `src/data/europe-map.json` — it is generated. Change the frame or the
-  Places table in `content/en.md` and run `bun run build:map`.
 - **Don't** centre body text. The grid is left-aligned throughout.
 
 ## 8. Responsive

@@ -64,7 +64,6 @@ serious layout with a note explaining why.
 
 ```
 .github/workflows/deploy.yml   # build + publish to GitHub Pages on push to master
-scripts/build-map.mjs          # generates the Europe map SVG paths (bun run build:map)
 
 content/
   en.md                        # single source of truth for the content — English
@@ -78,7 +77,6 @@ src/
   data/
     parse-content.ts           # turns content/*.md into the shapes both versions read
     content.ts                 # the two parsed files
-    europe-map.json            # GENERATED — SVG paths + projected pin coordinates
 
   lang/
     i18n.ts                    # i18next setup
@@ -97,8 +95,6 @@ src/
       home.tsx                 # the one-pager: intro, parcours, projects, contact
       components/
         nav-bar.tsx            # vertical rail, scroll-spy
-        parcours-map.tsx       # full-width Europe map + hover readout
-        github-repos.tsx       # public repos, one API call
     fun/
       index.tsx
       home.tsx
@@ -140,11 +136,6 @@ are simply ignored, so writing one costs nothing.
 `src/data/parse-content.ts` is the whole reader — about a hundred lines, no dependency.
 Vite imports the markdown with `?raw`, so editing a file hot-reloads the site.
 
-The one thing the markdown cannot carry on its own is the map. `src/data/europe-map.json`
-projects the Places table into pin coordinates, and the two must agree or the map throws.
-So `dev` and `build` both regenerate it first — add a city to the table and it appears,
-locally and on the deploy, without running anything.
-
 ---
 
 ## Install
@@ -164,8 +155,7 @@ bun run dev        # http://localhost:3000
 ## Other commands
 
 ```zsh
-bun run build      # regenerate the map, type-check, then build to dist/
-bun run build:map  # regenerate the Europe map on its own
+bun run build      # type-check, then build to dist/
 bun run preview    # serve the production build locally
 bun run format     # Prettier over the whole project
 ```
